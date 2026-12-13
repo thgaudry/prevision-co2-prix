@@ -1,0 +1,65 @@
+name: Prévision quotidienne
+
+on:
+  schedule:
+    # GitHub planifie en UTC : 7 h 35 et 8 h 35 UTC couvrent 9 h 35 heure de Paris en été comme en hiver.
+    # L'étape « Contrôle de l'heure » ne laisse passer que l'exécution de 9 h à Paris.
+    - cron: "35 7 * * *"
+    - cron: "35 8 * * *"
+  workflow_dispatch:        # bouton « Run workflow » pour lancer à la main
+
+permissions:
+  contents: write           # pour enregistrer les données et la prévision dans le dépôt
+
+concurrency:
+  group: prevision
+  cancel-in-progress: false
+
+jobs:
+  prevision:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Contrôle de l'heure (9 h à Paris)
+        id: heure
+        run: |
+          H=$(TZ=Europe/Paris date +%H)
+          echo "Heure de Paris : $H"
+          if [ "${{ github.event_name }}" = "schedule" ] && [ "$H" != "09" ]; then
+            echo "lancer=non" >> "$GITHUB_OUTPUT"
+          else
+            echo "lancer=oui" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v4
+        if: steps.heure.outputs.lancer == 'oui'
+
+      - uses: actions/setup-python@v5
+        if: steps.heure.outputs.lancer == 'oui'
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements-tache.txt
+
+      - name: Installation
+        if: steps.heure.outputs.lancer == 'oui'
+        run: pip install -r requirements-tache.txt
+
+      - name: Mise à jour des données et prévision de 9 h
+        if: steps.heure.outputs.lancer == 'oui'
+        env:
+          ENTSOE_TOKEN: ${{ secrets.ENTSOE_TOKEN }}
+        run: python tache_matin.py
+
+      - name: Enregistrement dans le dépôt
+        if: steps.heure.outputs.lancer == 'oui'
+        run: |
+          git config user.name  "prevision-bot"
+          git config user.email "prevision-bot@users.noreply.github.com"
+          git add data_ref/co2_recent.csv data_ref/prix_recent.csv previsions/historique.csv 2>/dev/null || true
+          if git diff --cached --quiet; then
+            echo "Rien de nouveau à enregistrer."
+          else
+            git commit -m "Prévision du $(TZ=Europe/Paris date +%d/%m/%Y) à 9 h"
+            git push
+          fi

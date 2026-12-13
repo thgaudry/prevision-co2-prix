@@ -1,0 +1,5 @@
+# Application web (Streamlit Community Cloud) : n'exécute pas le modèle → pas de TensorFlow
+streamlit>=1.40
+pandas>=2.2
+numpy>=1.26
+matplotlib>=3.8

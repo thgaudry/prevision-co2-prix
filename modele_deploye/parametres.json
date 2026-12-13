@@ -1,0 +1,41 @@
+{
+  "features": [
+    "co2",
+    "prix",
+    "conso",
+    "prev_conso_j1",
+    "prev_conso_j",
+    "h_sin",
+    "h_cos",
+    "js_sin",
+    "js_cos",
+    "an_sin",
+    "an_cos",
+    "ferie"
+  ],
+  "num": [
+    "co2",
+    "prix",
+    "conso",
+    "prev_conso_j1",
+    "prev_conso_j"
+  ],
+  "moyenne": {
+    "co2": 31.378974180273463,
+    "prix": 134.03450451347402,
+    "conso": 50846.74790919952,
+    "prev_conso_j1": 49860.131554493564,
+    "prev_conso_j": 49814.46759259259
+  },
+  "ecart_type": {
+    "co2": 19.97991525076527,
+    "prix": 126.97764402078583,
+    "conso": 10767.43895871662,
+    "prev_conso_j1": 10757.205301806336,
+    "prev_conso_j": 10612.962684012073
+  },
+  "med_prix": 99.9,
+  "mad_prix": 52.800000000000004,
+  "lookback": 168,
+  "horizon": 48
+}
