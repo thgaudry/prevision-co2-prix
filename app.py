@@ -77,7 +77,7 @@ def erreurs_par_prevision(archive, mesures):
 
 
 # ---------------------------------------------------------------- page
-st.title("⚡ Prévision à 48 h — taux de CO₂ et prix spot")
+st.title("⚡ SobrIAté - Prévision à 48 h — taux de CO₂ et prix spot")
 st.caption("Modèle GRU · France · signal commun aux bâtiments de Lyon, Paris et Nantes · prévision émise chaque jour à 9 h")
 
 if not os.path.exists(ARCHIVE):

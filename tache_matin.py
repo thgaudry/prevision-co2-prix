@@ -77,7 +77,15 @@ def main():
         jours = pd.date_range(a.rejouer[0], a.rejouer[1], freq="D")
         combler = 0                                  # historique : pas de comblement
     else:
-        jours = [pd.Timestamp(a.date) if a.date else pd.Timestamp.now(tz=FUSEAU).normalize().tz_localize(None)]
+        if a.date:
+            jours = [pd.Timestamp(a.date)]
+        else:
+            maintenant = pd.Timestamp.now(tz=FUSEAU)
+            jour = maintenant.normalize().tz_localize(None)
+            if maintenant.hour < a.heure:                # lancé avant 9 h : la prévision du jour n'existe pas encore
+                jour -= pd.Timedelta(days=1)
+                print(f"Avant {a.heure} h : prévision de la veille ({jour:%d/%m/%Y}).")
+            jours = [jour]
         combler = a.combler
 
     toutes, echecs = [], 0

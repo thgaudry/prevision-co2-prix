@@ -7,6 +7,11 @@ on:
     - cron: "35 7 * * *"
     - cron: "35 8 * * *"
   workflow_dispatch:        # bouton « Run workflow » pour lancer à la main
+    inputs:
+      date:
+        description: "Jour de la prévision (AAAA-MM-JJ), vide = aujourd'hui, ou la veille avant 9 h"
+        required: false
+        default: ""
 
 permissions:
   contents: write           # pour enregistrer les données et la prévision dans le dépôt
@@ -49,7 +54,17 @@ jobs:
         if: steps.heure.outputs.lancer == 'oui'
         env:
           ENTSOE_TOKEN: ${{ secrets.ENTSOE_TOKEN }}
-        run: python tache_matin.py
+          DATE_PREVISION: ${{ github.event.inputs.date }}
+        run: |
+          if [ -z "$ENTSOE_TOKEN" ]; then
+            echo "::error::Secret ENTSOE_TOKEN absent (Settings → Secrets and variables → Actions)"
+            exit 1
+          fi
+          if [ -n "$DATE_PREVISION" ]; then
+            python tache_matin.py --date "$DATE_PREVISION"
+          else
+            python tache_matin.py
+          fi
 
       - name: Enregistrement dans le dépôt
         if: steps.heure.outputs.lancer == 'oui'
